@@ -10,6 +10,7 @@
 
 The [meeting record](../knowledge/context/meeting.txt#L18) calls for integrating existing loaders with ArangoLink. [Hari’s draft](../knowledge/proposal/vision.md#L171) goes further and proposes ArangoLink as the sole execution runtime.
 
+- [Comparison of the two approaches](connectivity/comparison.md) weighs feasibility, enterprise value and trust, risks and agent-first readiness, and recommends what to fund first.
 - [Technical feedback](connectivity/README.md) summarizes the recommendation and compares how four runtimes handle worker failure.
 - [Technical assessment](connectivity/technical-assessment.md) examines delivery guarantees, recovery, graph consistency and engineering effort against the draft and the [platform evidence](../knowledge/platform/README.md).
 - [Delivery review](connectivity/delivery-review.md) assesses engineering difficulty, technical risks, workload and project management risks in Hari’s proposal.
