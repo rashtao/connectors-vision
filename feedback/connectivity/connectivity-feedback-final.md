@@ -1,20 +1,36 @@
 # Feedback on Hari’s proposal and the connectivity plan
 
-My feedback on Hari’s proposal covers two areas. First, the technical risks and feasibility of the proposed architecture. Second, my personal view on what ArangoDB’s agent-first vision should mean for connectivity and PLG.
+My feedback on Hari’s proposal covers two areas.
+- the technical risks and feasibility of the proposed solution
+- my personal view on our agent-first vision and its mean for PLG.
 
 ## Part 1 — Technical feedback
 
-I would not recommend ArangoLink as the technical foundation for enterprise data integrations. ArangoLink was designed to execute jobs, track their status and store their results in files. Its current implementation lacks the end-to-end guarantees for reliable data delivery, failure recovery and data consistency required for enterprise data synchronization. ArangoLink’s job lifecycle allows a job to be marked as successfully completed without verifying that the data has reached the database.
+I would not recommend ArangoLink as the technical foundation for enterprise data integrations.
 
-Even considering the enhancements described in Hari’s proposal, I have concerns about the proposed data consistency and delivery guarantees. Implementing all the missing capabilities in ArangoLink would require a substantial engineering effort, present significant technical challenges and carry considerable risks, with little to no strategic value for our business. Our focus should be on integrating ArangoDB with existing, mature and widely adopted data integration platforms. I would therefore recommend ruling out both using and adapting ArangoLink for this purpose.
+ArangoLink was designed to execute jobs, track their status and store their results in files.
+It has been specifically implemented for one use case: Virtual Graph connectors.
+It lacks the end-to-end guarantees for reliable data delivery, failure recovery and data consistency required for enterprise data synchronization.
+ArangoLink’s job lifecycle allows a job to be marked as successfully completed without verifying that the data has reached the database.
 
-I also have serious concerns about the proposed scope and delivery timeline. Hari’s draft plan has a substantial portion of the initial engineering effort would be dedicated to building the underlying connectivity platform. The integrations team is already at full capacity with its current commitments. Even with additional resources, the challenges and the risks remain and the confidence of the timeline is low.
+Even considering the enhancements described in Hari’s proposal, I have concerns about the proposed data consistency and delivery guarantees.
+Implementing all the missing capabilities in ArangoLink would require a substantial engineering effort, present significant technical challenges and carry considerable risks, with little to no strategic value for our business. Our focus should be on integrating ArangoDB with existing, mature and widely adopted data integration platforms.
+
+I would therefore advice against using ArangoLink and recommend ruling out both using and extending ArangoLink for this purpose.
+
+I also have serious concerns about the proposed scope and delivery timeline.
+Hari’s draft plan has a substantial portion of the initial engineering effort would be dedicated to building the underlying connectivity platform.
+The integrations team is already at full capacity with its current commitments.
+Even with additional resources, the challenges and the risks remain and the confidence of the timeline is low.
 
 ## Part 2 — Alignment with the agent-first vision
 
-Chandan’s presentation to the integrations team last week was a wake-up call for me. It opened my eyes to the magnitude of the transformation we are experiencing. I fully share his vision, and I can already see its relevance today.
+Chandan has presented to the integrations team last week his vision for AI-agentic driven product development.
+I fully share his vision, and we believe this can be the most effective way to contribute to our success.
 
-I am not sure whether Chandan intended to take this vision as far as I would. In my view, within the next few months, AI agents should become our primary audience across all areas, from identifying use cases and designing solutions to building POCs, developing applications, operating databases and monitoring deployments. Even before a customer considers ArangoDB, an agent should be able to recognize when it fits their use case and recommend it.
+I am not sure whether Chandan intended to take this vision as far as I would.
+In my view, within the next few months, AI agents should become our primary audience across all areas, from identifying use cases and designing solutions to building POCs, developing applications, operating databases and monitoring deployments.
+Even before a customer considers ArangoDB, an agent should be able to recognize when it fits their use case and recommend it.
 
 I believe this shift is particularly important for PLG. We should start transitioning from a human-centered to an agent-centered PLG strategy. While human-centered PLG will remain relevant, I expect AI agents to become the primary channel for product discovery, evaluation and adoption within the next few months.
 
