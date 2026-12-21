@@ -22,6 +22,8 @@ For example, a prospective customer might ask an AI agent to design a fraud dete
 
 For connectivity, this means that an AI agent should be able to autonomously identify the most appropriate integration technology, design the graph data model and configure the ingestion pipeline. It should also be able to manage non-functional requirements, like resiliency, performances, delivery guarantees, authorization, optimizations.
 
+I see a practical advantage in starting with agent-centered PLG. If we design a low-level API that lets agents configure and run ingestion pipelines, we can support human-centered PLG by building a higher-level API and a set of UI tools on top of it. In my view, the reverse is less effective. We can adapt workflows designed for people so that agents can use them, but I believe agents work better with lower level APIs and well-known frameworks such as Kafka Connect and Apache Spark.
+
 This should also influence our investment priorities. I would prioritize well-designed APIs, integration with widely adopted technologies, architectural best practices, working examples, agent skills and MCP tools, while continuing to improve the human experience where it adds value.
 
 ## Part 3 — Suggested direction
