@@ -35,3 +35,7 @@ From an enterprise perspective, established frameworks are more likely to be tru
 Established frameworks also provide proven mechanisms for reliable data delivery, fault tolerance, recovery, horizontal scalability and batch or streaming processing.
 
 My main priority would be to expand our connectivity offering horizontally to meet the expectations of as many enterprise customers as possible. This includes strengthening our existing Spark DataSource V2 and Kafka Connect integrations and exploring additional integrations such as Debezium, Apache SeaTunnel, Apache Flink, Airbyte, Trino, Fivetran and CData. I would prioritize breadth of coverage across established integration frameworks before investing in more sophisticated, proprietary connectivity capabilities.
+
+As additional offer, I would consider building a reusable mapping layer on top of established frameworks, like e.g. a relational-to-graph mapping on top of our Spark DataSource V2 connector. Even if, this is IMHO not strictly needed for agentic usages. I think an AI agent can better figure out and implement mapping autonomously, e.g. using Spark SQL.
+
+Furthermore, we can explore offering connector frameworks as SaaS. For example, we could deploy a virtualized importer based on Kafka Connect in ArangoDB Platform, using the same ArangoDB connector that customers can run themselves.
