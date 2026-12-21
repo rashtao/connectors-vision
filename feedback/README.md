@@ -1,16 +1,20 @@
-# ArangoDB feedback
+# ArangoDB product feedback
 
-## Global Vision
+**Agent-first is the agreed company direction.** My recommendation for connectivity is to make it possible for an agent to take a customer from a business question to a graph they can trust. Start with the loaders customers already use, integrate them with ArangoLink and verify the answers in ArangoDB before expanding the platform.
 
-[Global Vision feedback](global-vision.md) explores how agents could recommend, implement and operate ArangoDB, and how teams could measure progress against the [agreed company-wide direction](../knowledge/context/project-brief.md#global-vision).
+## Where to start
 
-## Connectivity
+| Question | Read | What to take away |
+| --- | --- | --- |
+| What should agents be able to do across ArangoDB? | [Global Vision](global-vision.md) | Company-wide outcomes, limits on autonomy and measures of success |
+| What has been decided about connectors? | [Connectivity review](connectivity/README.md) | Mandate, recommendations and open decisions |
+| What should we build first? | [Native connector proposal](connectivity/proposal.md) | Responsibilities, customer choices and a proof of concept |
+| When would a shared runtime be worth building? | [Architecture comparison](connectivity/comparison.md) | Trade-offs, customer fit and evidence that would change the recommendation |
+| How good are the proposed solutions? | [Technical quality assessment](connectivity/technical-assessment.md) | Evidence for the promised guarantees and a common standard for both approaches |
+| What can we commit to? | [Delivery review](connectivity/delivery-review.md) | Conflicting milestones, workload, owners and release decisions |
 
-[My proposed direction](connectivity/proposal.md) starts with native connectors in the customer’s data stack and shows how an agent could build and operate a working graph. Managed hosting and guided mapping are separate investments.
+## How to use the evidence
 
-The [meeting record](../knowledge/context/meeting.txt#L18) calls for integrating existing loaders with ArangoLink. [Hari’s draft](../knowledge/proposal/vision.md#L171) goes further and proposes ArangoLink as the sole execution runtime.
-
-- [Comparison of the two approaches](connectivity/comparison.md) weighs feasibility, enterprise value and trust, risks and agent-first readiness, and recommends what to fund first.
-- [Technical feedback](connectivity/README.md) summarizes the recommendation and compares how four runtimes handle worker failure.
-- [Technical assessment](connectivity/technical-assessment.md) examines delivery guarantees, recovery, graph consistency and engineering effort against the draft and the [platform evidence](../knowledge/platform/README.md).
-- [Delivery review](connectivity/delivery-review.md) assesses engineering difficulty, technical risks, workload and project management risks in Hari’s proposal.
+- Use the [project brief](../knowledge/context/project-brief.md#global-vision) for company direction and the [meeting record](../knowledge/context/meeting.txt) for connector decisions. Treat recommendations in this directory as proposals for review.
+- Attribute design choices, guarantees and estimates to the specific [draft or workbook](../knowledge/proposal/README.md). Check [platform evidence](connectivity/technical-assessment.md#what-the-platform-evidence-establishes) before describing a capability as available.
+- When recommending a connector, name the source, workload, deployment and evidence for the promised outcome. If one is unknown, identify what needs checking. A successful demonstration covers only the combination tested.

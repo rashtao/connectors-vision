@@ -1,49 +1,59 @@
-# ArangoDB connectivity starts in the customer’s data stack
+# ArangoDB connectivity starts in the customer's data stack
 
-**I propose we expand horizontally first, starting with Spark DataSource V2 and Kafka Connect.** One well-tested ArangoDB connector can serve many sources available through a customer’s existing framework. Enterprises keep their pipelines, monitoring and operating practices whether they choose self-managed ArangoDB or ArangoDB Cloud.
+**I propose we strengthen native ArangoDB connectors in the frameworks customers already operate.** Start with Spark DataSource V2 for snapshots and Kafka Connect for ongoing changes. Offer a simple file import for teams that need a first graph. This gives us a way to serve multiple sources while concentrating engineering effort on what the data means in ArangoDB.
 
-Under our [agent-first vision](../../knowledge/context/project-brief.md#global-vision), this is a product goal in its own right. Agents can use familiar, precise APIs to generate transformations and configure ArangoDB. We should prove they can recommend, build and operate a working solution before investing in hosting or a mapping product.
+This is my proposed way to deliver the [agreed first phase](../../knowledge/context/meeting.txt#L17). The wider [framework choice remains open](../../knowledge/context/meeting.txt#L26).
 
 ## What we own
 
-**Source → customer’s framework with an ArangoDB connector → ArangoDB**
+| Responsibility | Proposed owner | What the customer should get |
+| --- | --- | --- |
+| Business meaning and authority | Customer data owner, assisted by the agent | Agreement on which source owns each fact, what counts as a relationship, how current the answer must be and where data may go |
+| Recurring execution | Customer's data platform and its operators | One place to schedule, monitor, stop and recover each pipeline |
+| ArangoDB connector and graph quality | ArangoDB connector team | Consistent interpretation of identities, relationships, updates and deletions. Progress reflects confirmed writes. Operators can check the graph against the source. |
+| Discovery and one-off work | ArangoDB through the proposed ArangoLink integration | Find suitable loaders, request an authorized sample or import, inspect progress and check the result in ArangoDB |
+| Support and escalation | A named owner for each supported deployment | One route to investigate a wrong answer, with an explicit handoff between ArangoDB, the platform operator and any source provider |
 
-The customer’s data platform schedules work, runs transformations and manages retries and checkpoints. We own how the connector reads and writes ArangoDB. For each ingestion path, test how it handles keys, types, updates and deletes. Only acknowledge progress once the corresponding writes are durable. Document what readers can see during replay. Share conformance tests across frameworks while keeping each framework’s native API.
+Keep each framework's native way of working. Share the rules for producing a correct graph and [Hari's conformance tests](../../knowledge/proposal/vision.md#L165) across implementations. A request through Link should leave the existing operator in charge of recurring work. For a one-off import, the loader should report what reached the graph and what remains unresolved.
 
-I would keep [Hari’s proposed conformance tests](../../knowledge/proposal/vision.md#L165) and build on the [direct Kafka sink in his design](../../knowledge/proposal/design.md#L546). For the [agreed ArangoLink integration](../../knowledge/context/meeting.txt#L17), let agents discover loaders, request a one-off import or sample, and inspect its status. I would decline the deck’s [sole runtime proposal](../../knowledge/proposal/vision.md#L171). Keeping recovery in the native framework avoids building a second system to track the same pipeline.
+## Choose a path from the customer's question
 
-> In `kube-arangodb` 1.4.8 (`04ff2e55`), [Link exposes job controls](../../input/libs/kube-arangodb/integrations/link/v1/definition/external.proto#L33) and [StorageV2 transfers objects](../../input/libs/kube-arangodb/integrations/storage/v2/definition/storage.proto#L29). The [lifecycle test](../../input/libs/kube-arangodb/integrations/link/v1/implementation_internal_test.go#L71) reaches `FINISHED` without writing output. Verify delivery in the database itself.
+| Customer need | Proposed starting point | Limit to explain |
+| --- | --- | --- |
+| Explore a source before choosing a design | Request a permitted sample through Link. | A sample can help design the graph. It cannot establish complete coverage. |
+| Build a first graph without a data platform | Offer flat-file and JSONL imports through Link. Test S3 imports and Google Drive access separately. | Describe the result as a dated snapshot. Explain how to refresh it. |
+| Load a large existing dataset | Start with Spark. Demonstrate a real Databricks workload and qualify Snowflake separately. | A completed snapshot says nothing about changes after the snapshot. |
+| Keep relationships current | Start with PostgreSQL changes through Debezium and Kafka Connect where the customer operates that stack. | Prove that updates, revocations and recovery meet the customer's freshness needs. |
+| Explore data that must remain at the source | Assess federated queries or virtual graph access separately. | Check where results may be stored and whether interactive performance meets the need before recommending a path. |
 
-## How we expand
+A customer moving from a snapshot to ongoing updates needs an explicit handoff. Agree which source state the snapshot represents and who covers changes during the load. Until the combined path is verified, offer the two modes independently.
 
-| Customer need | Proposed direction |
-|---|---|
-| Load existing data | Strengthen [Spark DataSource V2](https://docs.arango.ai/ecosystem/integrations/arangodb-datasource-for-apache-spark/) for batch loads. Test Databricks and Snowflake workflows against real workspaces. Keep flat files and JSONL simple, including S3 imports. Validate Google Drive access separately. |
-| Keep data current | Strengthen the [Kafka Connect sink](https://docs.arango.ai/ecosystem/integrations/kafka-connect-arangodb-sink-connector/). Test PostgreSQL changes captured by [Debezium](https://debezium.io/documentation/reference/stable/architecture), including deletes and recovery after a restart. |
-| Expand ingestion | Evaluate SeaTunnel and Airbyte destinations for multi-source loads, Flink for stateful stream processing and a direct Debezium Server sink for customers without Kafka. |
-| Query across systems | Offer a Trino connector for federated SQL reads when customers want to query ArangoDB alongside other data. |
+## What an agent needs to know
 
-Keep the initial connectors open source. Start with batch loads and ongoing changes, then choose each addition by the [priority sources](../../knowledge/context/meeting.txt#L7) it unlocks, enterprise demand and maintenance cost. Framework selection, staffing and the FedRAMP boundary [remain open](../../knowledge/context/meeting.txt#L21).
-
-## Who runs the connectors
-
-Start with customer-operated deployments. We can expand distribution in two independent ways.
-
-- **Partners.** Explore Starburst for Trino and Confluent for Kafka Connect, subject to compatibility and support agreements. Revisit a Fivetran destination if its [Partner-Built program](https://fivetran.com/docs/connectors/partner-built-program) reopens to new partners.
-- **ArangoDB Cloud.** Where customers want us to operate the service, host a Spark importer or managed Kafka Connect using the same connectors and tests.
+Publish a short, machine-readable description for each supported path. Include the source and deployment, the workloads it suits, required permissions, limits on freshness and deletion, an example with a known answer and the actions available if verification fails. Keep it current with the connector and label experimental paths. An agent should be able to use this guidance before it has access to a customer's environment.
 
 ## How we prove agent readiness
 
-Give agents machine-readable capability descriptions, selection guidance, runnable examples and actionable errors. Then give an agent a customer question.
-
 > Which accounts currently share a device with a flagged account?
 
-The agent should explain why ArangoDB fits, choose between a snapshot and ongoing sync, provision an authorized target and model accounts and devices as vertices. Suppose the customer defines “currently” as an active device registration. Each registration becomes an edge. Revoking the only shared registration should remove that match from the query result.
+Run this exercise on **self-managed ArangoDB and ArangoDB Cloud**. Give the agent the business question and ordinary customer permissions. Leave the product choice open.
 
-Interrupt the load during that change. Can the agent detect lag, recover and verify both the graph and the query result against a clean run? Run the exercise on self-managed ArangoDB and ArangoDB Cloud. Record where a human had to intervene.
+1. **Recommend.** Establish whether this is a one-time comparison or part of repeated investigations across many relationships. Explain when ArangoDB adds value and when the existing warehouse would suffice. Ask how fresh “currently” must be.
+2. **Design.** Agree that an active registration connects an account to a device. Identify the authority for flags and registrations. Choose a deployment and load method within the customer's access, cost and freshness limits.
+3. **Build.** Provision or select an authorized environment. Preview the proposed graph with approved data. Two accounts share one device and one account is flagged. Verify that the other account appears in the answer and an unrelated account does not.
+4. **Operate.** Revoke the other account's only registration on that device and interrupt the refresh. In a separate run, reject that change. The agent should detect uncertainty, withhold an unsupported current answer and recover within its authority or escalate. Once verified, the former match must disappear.
+5. **Hand over.** Compare the recovered graph and answer with the source and an uninterrupted run. Report how current the answer is, what remains incomplete, the cost of the exercise and who can operate it. Remove temporary resources when authorized.
+
+### Example response during the interruption
+
+> The last verified snapshot shows a shared device. A registration change is unresolved, so I cannot confirm that the accounts still share it.
 
 ## When to add a mapping product
 
-**Mapping decisions are essential from day one. A dedicated mapping layer is optional.** An agent can express transformations in the framework and configure ArangoDB through its APIs. For example, it can derive stable `_key` values from external keys, resolve references to `_from` and `_to`, and keep source versions separate from [ArangoDB-managed `_id` and `_rev`](https://docs.arango.ai/arangodb/3.12/concepts/data-structure/documents/).
+**Mapping decisions matter from day one.** Give agents and people the same guidance, representative examples and a way to preview the effect of changes. If they repeatedly misidentify entities or relationships, invest in a shared mapping description and guided review. Confirm that existing AMP Data Loader mappings can be reused before making compatibility a promise. [Task C5](../../knowledge/proposal/plan/tasks.csv#L6) leaves this open.
 
-If Product sees people struggling to build their first graph, add a shared mapping description with adapters for each connector. Let users preview table-to-graph transformations and propose named graphs, field indexes, inverted indexes, ArangoSearch views and vector indexes where the workload warrants them. Generate the same native configuration an agent could produce directly.
+## How to expand
+
+- **More sources.** Evaluate SeaTunnel or Airbyte for additional imports, Flink for stream processing and a direct Debezium destination for teams without Kafka. Rank [connector candidates](../../knowledge/context/connector-radar.md) by strategic coverage, demand, quality and ongoing maintenance.
+- **Analytics.** Consider Trino for federated SQL reads and analytics connectors where customers need to consume graph results in existing tools. Treat document extraction and virtual traversal as separate product decisions.
+- **Distribution and operation.** Keep the first connectors open source. Explore Confluent and Starburst partnerships where support responsibilities can be agreed. Check partner eligibility before pursuing a Fivetran destination. If operating the framework is the main barrier, pilot hosting the same connectors in ArangoDB Cloud. Apply the [same quality criteria](technical-assessment.md#quality-criteria-for-both-architectures) regardless of who runs them.
