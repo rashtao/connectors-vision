@@ -6,6 +6,8 @@
 
 ## Connectivity
 
+[My proposed direction](connectivity/proposal.md) starts with native connectors in the customer’s data stack and shows how an agent could build and operate a working graph. Managed hosting and guided mapping are separate investments.
+
 The [meeting record](../knowledge/context/meeting.txt#L18) calls for integrating existing loaders with ArangoLink. [Hari’s draft](../knowledge/proposal/vision.md#L171) goes further and proposes ArangoLink as the sole execution runtime.
 
 - [Technical feedback](connectivity/README.md) summarizes the recommendation and compares how four runtimes handle worker failure.
