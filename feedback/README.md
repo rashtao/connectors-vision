@@ -12,3 +12,4 @@ The [meeting record](../knowledge/context/meeting.txt#L18) calls for integrating
 
 - [Technical feedback](connectivity/README.md) summarizes the recommendation and compares how four runtimes handle worker failure.
 - [Technical assessment](connectivity/technical-assessment.md) examines delivery guarantees, recovery, graph consistency and engineering effort against the draft and the [platform evidence](../knowledge/platform/README.md).
+- [Delivery review](connectivity/delivery-review.md) assesses engineering difficulty, technical risks, workload and project management risks in Hari’s proposal.
