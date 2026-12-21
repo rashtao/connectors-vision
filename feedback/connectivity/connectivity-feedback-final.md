@@ -25,22 +25,13 @@ Even with additional resources, the challenges and the risks remain and the conf
 
 ## Part 2 — Alignment with the agent-first vision
 
-Chandan has presented to the integrations team last week his vision for AI-agentic driven product development.
-I fully share his vision, and we believe this can be the most effective way to contribute to our success.
+I share the agent-first vision Chandan presented to the integrations team. I expect AI agents to become the primary way customers discover, evaluate and adopt products within the next few months. That’s why I’d make agents our primary audience for PLG now.
 
-I am not sure whether Chandan intended to take this vision as far as I would.
-In my view, within the next few months, AI agents should become our primary audience across all areas, from identifying use cases and designing solutions to building POCs, developing applications, operating databases and monitoring deployments.
-Even before a customer considers ArangoDB, an agent should be able to recognize when it fits their use case and recommend it.
+For example, a customer might ask an agent to design a fraud detection system. Before the customer visits our website, the agent should be able to recommend ArangoDB when it fits, design the architecture, and build and validate a POC against the customer’s requirements.
 
-I believe this shift is particularly important for PLG. We should start transitioning from a human-centered to an agent-centered PLG strategy. While human-centered PLG will remain relevant, I expect AI agents to become the primary channel for product discovery, evaluation and adoption within the next few months.
+For connectivity, the agent should be able to choose an integration framework, design the graph model and configure and operate an ingestion pipeline that meets the customer’s requirements.
 
-For example, a prospective customer might ask an AI agent to design a fraud detection system. Before the customer even visits our website, the agent should be able to identify ArangoDB as a suitable solution, recommend it, design the architecture and build a working POC. The agent should also validate the POC against the customer’s requirements and demonstrate the value of using ArangoDB.
-
-For connectivity, this means that an AI agent should be able to autonomously identify the most appropriate integration technology, design the graph data model and configure the ingestion pipeline. It should also be able to manage non-functional requirements, like resiliency, performances, delivery guarantees, authorization, optimizations.
-
-I see a practical advantage in starting with agent-centered PLG. If we design a low-level API that lets agents configure and run ingestion pipelines, we can support human-centered PLG by building a higher-level API and a set of UI tools on top of it. In my view, the reverse is less effective. We can adapt workflows designed for people so that agents can use them, but I believe agents work better with lower level APIs and well-known frameworks such as Kafka Connect and Apache Spark.
-
-This should also influence our investment priorities. I would prioritize well-designed APIs, integration with widely adopted technologies, architectural best practices, working examples, agent skills and MCP tools, while continuing to improve the human experience where it adds value.
+I would suggest focussing connectors based on low-level APIs first (agent-oriented, like our connectors based on Spark DSV2 and Kafka Connect) and then build human-oriented higher-level APIs and user interfaces on the same foundation.
 
 ## Part 3 — Suggested direction
 
