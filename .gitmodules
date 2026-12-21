@@ -1,0 +1,6 @@
+[submodule "input/libs/kube-arangodb"]
+	path = input/libs/kube-arangodb
+	url = git@github.com:arangodb/kube-arangodb.git
+[submodule "input/libs/kube-arangodb-test"]
+	path = input/libs/kube-arangodb-test
+	url = git@github.com:arangodb/kube-arangodb-test.git
