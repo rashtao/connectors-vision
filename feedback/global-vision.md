@@ -1,3 +1,5 @@
+# Feedback on ArangoDB’s Global Vision
+
 I strongly support the **Global Vision**. I consider it potentially the most impactful strategic direction ArangoDB could pursue over the next few years.
 
 With your clarification, I see it as a transformation of how the entire company creates, delivers and captures value.

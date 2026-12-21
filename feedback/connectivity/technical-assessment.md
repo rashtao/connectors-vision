@@ -1,6 +1,6 @@
 # Technical assessment of Hari’s connectivity proposal
 
-Technical evidence for the [short feedback on Hari’s connectivity proposal](connectivity-technical-feedback.md)
+Technical evidence for the [short feedback on Hari’s connectivity proposal](README.md)
 
 **I would reject the proposal to make ArangoLink the sole execution runtime for enterprise ingestion.** It coordinates claims on queued jobs. An enterprise operator needs to know which source changes reached the graph, what readers can see during a failure and where a replacement worker can safely resume. The current service cannot answer those questions.
 

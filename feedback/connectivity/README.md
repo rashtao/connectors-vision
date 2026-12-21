@@ -24,7 +24,7 @@ The distinction matters in production. In ArangoLink 1.4.8, the [lifecycle test]
 | [SeaTunnel Connector V2 with Zeta](https://seatunnel.apache.org/docs/architecture/fault-tolerance/checkpoint-mechanism/) | Checkpoints preserve source positions and can coordinate prepared writes with transactional sinks. | The source can resume and the target can recover transactions or tolerate replay. |
 | [ArangoLink 1.4.8](../../input/libs/kube-arangodb/integrations/link/v1/definition/internal.proto#L34) | A worker claims a job, uploads files and reports status. | The entire link between source progress, durable graph writes and restart is missing from the protocol. |
 
-The [detailed comparison](connectivity-technical-details.md) also covers backpressure, parallelism and reader consistency.
+The [detailed comparison](technical-assessment.md) also covers backpressure, parallelism and reader consistency.
 
 The draft already illustrates the difficulty. [KS1 and KS2](../../knowledge/proposal/plan/tasks.csv#L61) require Kafka offsets for resuming consumption and database log positions for versioning records. [G7](../../knowledge/proposal/plan/tasks.csv#L18) advances the cursor using the record version. A PostgreSQL log position cannot tell a Kafka consumer where to resume.
 
