@@ -1,6 +1,8 @@
 # ArangoDB connectors and the agent-first product direction
 
-Start with the [project brief](context/project-brief.md) and [meeting record](context/meeting.txt). The brief identifies agent-first use across the database and cloud platform as the agreed direction. The meeting assigns ownership and sets connector priorities. Hari’s [connectivity proposal](proposal/README.md) is a draft for review. The [platform evidence](platform/README.md) describes the code available in this repository.
+Start with the [Global Vision](context/project-brief.md#global-vision). Agent-first is an established company-wide principle at ArangoDB, from customer acquisition and sales through implementation, operations and analytics. The [Drivers Team 2027 Vision](context/drivers-2027.md) covers the integrations team's part of that direction.
+
+For connectors, the [meeting record](context/meeting.txt) assigns ownership and sets priorities. Hari’s [connectivity proposal](proposal/README.md) is a draft for review. The [platform evidence](platform/README.md) describes the code available in this repository.
 
 ## Reading guide
 

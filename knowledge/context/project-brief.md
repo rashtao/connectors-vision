@@ -1,5 +1,15 @@
 # Project brief
 
+## Global Vision
+
+The user clarified on 2026-12-21 that **agent-first is already an agreed company-wide principle at ArangoDB**. It guides every business and technical function. The supplied [Drivers Team 2027 Vision](drivers-2027.md) describes how the integrations team applies that broader direction.
+
+This principle applies to both customer-facing and internal work, including sales, customer acquisition and onboarding, solution design and implementation, enterprise use cases, deployments, platform and database operations, monitoring and alerting, integrations, and data analytics.
+
+The adoption timeline in the original brief remains a hypothesis. The company-wide direction does not depend on that timeline.
+
+## Original project brief
+
 Note that with product here we mean all the offering of ArangoDB, including core database, cloud platform,
 
 - [Global Vision](drivers-2027.md):
