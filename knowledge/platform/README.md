@@ -1,6 +1,6 @@
 # Platform evidence
 
-[Collection index](../README.md) · [ArangoLink capabilities and worker guide](arangolink.md) · [StorageV2 operations and configuration](storage-v2.md)
+[Collection index](../README.md) · [ArangoLink and StorageV2 recap](recap.md) · [ArangoLink capabilities and worker guide](arangolink.md) · [StorageV2 operations and configuration](storage-v2.md)
 
 The local baseline is the pair of submodules tracked under [input/libs](../../input/libs/). These notes summarize code, documentation and test cases by inspection. They describe the checked-out interfaces and test expectations. They do not establish which features are deployed in a customer cluster.
 
