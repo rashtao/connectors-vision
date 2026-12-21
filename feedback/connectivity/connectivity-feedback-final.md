@@ -1,0 +1,35 @@
+# Feedback on Hari’s proposal and the connectivity plan
+
+My feedback on Hari’s proposal covers two areas. First, the technical risks and feasibility of the proposed architecture. Second, my personal view on what ArangoDB’s agent-first vision should mean for connectivity and PLG.
+
+## Part 1 — Technical feedback
+
+I would not recommend ArangoLink as the technical foundation for enterprise data integrations. ArangoLink was designed to execute jobs, track their status and store their results in files. Its current implementation lacks the end-to-end guarantees for reliable data delivery, failure recovery and data consistency required for enterprise data synchronization. ArangoLink’s job lifecycle allows a job to be marked as successfully completed without verifying that the data has reached the database.
+
+In my view, ArangoLink is poorly suited for enterprise use cases. Fully addressing its limitations would require a massive engineering effort, comparable to building and maintaining our own distributed data streaming platform. Even with sufficient engineering capacity, I see little strategic value in rebuilding capabilities already available in mature, widely adopted open-source frameworks. I would therefore recommend ruling out both using and adapting ArangoLink for this purpose.
+
+I also have serious concerns about the proposed scope and delivery timeline. Hari’s draft plan lists 68 outstanding tasks and estimates their relative size, but staffing and delivery dates remain open. The integrations team is already at full capacity with its current commitments. Even with additional resources, we would face ongoing costs for upgrades, troubleshooting, incident response and maintaining compatibility as source systems evolve. These commitments could delay strategically important integrations.
+
+## Part 2 — Alignment with the agent-first vision
+
+Chandan’s presentation to the integrations team last week was a wake-up call for me. It opened my eyes to the magnitude of the transformation we are experiencing. I fully share his vision, and I can already see its relevance today.
+
+I am not sure whether Chandan intended to take this vision as far as I would. In my view, within the next few months, AI agents should become our primary audience across all areas, from identifying use cases and designing solutions to building POCs, developing applications, operating databases and monitoring deployments. Even before a customer considers ArangoDB, an agent should be able to recognize when it fits their use case and recommend it.
+
+I believe this shift is particularly important for PLG. We should start transitioning from a human-centered to an agent-centered PLG strategy. While human-centered PLG will remain relevant, I expect AI agents to become the primary channel for product discovery, evaluation and adoption within the next few months.
+
+For example, a prospective customer might ask an AI agent to design a fraud detection system. Before the customer even visits our website, the agent should be able to identify ArangoDB as a suitable solution, recommend it, design the architecture and build a working POC. The agent should also validate the POC against the customer’s requirements and demonstrate the value of using ArangoDB.
+
+This should also influence our investment priorities. I would prioritize well-designed APIs, integration with widely adopted technologies, architectural best practices, working examples, agent skills and MCP tools, while continuing to improve the human experience where it adds value.
+
+## Part 3 — Suggested direction
+
+I recommend expanding our connectivity offering horizontally first, through established data integration frameworks. By developing a single ArangoDB connector per framework, we can leverage its existing ecosystem of connectors and address a broad range of enterprise use cases. The customer’s data platform should handle orchestration, scheduling, parallel execution and recovery. Our connectors should focus on efficient ingestion, graph mapping, data integrity and ArangoDB-specific optimizations, confirming writes so the platform can safely resume interrupted loads.
+
+This approach also aligns naturally with our agent-first vision. AI agents are already familiar with widely adopted frameworks, their architectural patterns, best practices and limitations. This makes it easier for them to recommend the right solution for a given use case and implement it correctly.
+
+From an enterprise perspective, established frameworks are more likely to be trusted, approved and already in use. An in-house solution like ArangoLink would likely offer less flexibility, impose more constraints and introduce additional evaluation, training and operational costs. Even when reusing third-party connectors, we would still be responsible for integrating, validating, maintaining and supporting each source within our own platform.
+
+Established frameworks also provide proven mechanisms for reliable data delivery, fault tolerance, recovery, horizontal scalability and batch or streaming processing.
+
+My main priority would be to expand our connectivity offering horizontally to meet the expectations of as many enterprise customers as possible. This includes strengthening our existing Spark DataSource V2 and Kafka Connect integrations and exploring additional integrations such as Debezium, Apache SeaTunnel, Apache Flink, Airbyte, Trino, Fivetran and CData. I would prioritize breadth of coverage across established integration frameworks before investing in more sophisticated, proprietary connectivity capabilities.
