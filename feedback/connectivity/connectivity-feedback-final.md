@@ -6,9 +6,9 @@ My feedback on Hari’s proposal covers two areas. First, the technical risks an
 
 I would not recommend ArangoLink as the technical foundation for enterprise data integrations. ArangoLink was designed to execute jobs, track their status and store their results in files. Its current implementation lacks the end-to-end guarantees for reliable data delivery, failure recovery and data consistency required for enterprise data synchronization. ArangoLink’s job lifecycle allows a job to be marked as successfully completed without verifying that the data has reached the database.
 
-In my view, ArangoLink is poorly suited for enterprise use cases. Fully addressing its limitations would require a massive engineering effort, comparable to building and maintaining our own distributed data streaming platform. Even with sufficient engineering capacity, I see little strategic value in rebuilding capabilities already available in mature, widely adopted open-source frameworks. I would therefore recommend ruling out both using and adapting ArangoLink for this purpose.
+Even considering the enhancements described in Hari’s proposal, I have concerns about the proposed data consistency and delivery guarantees. Implementing all the missing capabilities in ArangoLink would require a substantial engineering effort, present significant technical challenges and carry considerable risks, with little to no strategic value for our business. Our focus should be on integrating ArangoDB with existing, mature and widely adopted data integration platforms. I would therefore recommend ruling out both using and adapting ArangoLink for this purpose.
 
-I also have serious concerns about the proposed scope and delivery timeline. Hari’s draft plan lists 68 outstanding tasks and estimates their relative size, but staffing and delivery dates remain open. The integrations team is already at full capacity with its current commitments. Even with additional resources, we would face ongoing costs for upgrades, troubleshooting, incident response and maintaining compatibility as source systems evolve. These commitments could delay strategically important integrations.
+I also have serious concerns about the proposed scope and delivery timeline. Hari’s draft plan has a substantial portion of the initial engineering effort would be dedicated to building the underlying connectivity platform. The integrations team is already at full capacity with its current commitments. Even with additional resources, the challenges and the risks remain and the confidence of the timeline is low.
 
 ## Part 2 — Alignment with the agent-first vision
 
@@ -19,6 +19,8 @@ I am not sure whether Chandan intended to take this vision as far as I would. In
 I believe this shift is particularly important for PLG. We should start transitioning from a human-centered to an agent-centered PLG strategy. While human-centered PLG will remain relevant, I expect AI agents to become the primary channel for product discovery, evaluation and adoption within the next few months.
 
 For example, a prospective customer might ask an AI agent to design a fraud detection system. Before the customer even visits our website, the agent should be able to identify ArangoDB as a suitable solution, recommend it, design the architecture and build a working POC. The agent should also validate the POC against the customer’s requirements and demonstrate the value of using ArangoDB.
+
+For connectivity, this means that an AI agent should be able to autonomously identify the most appropriate integration technology, design the graph data model and configure the ingestion pipeline. It should also be able to manage non-functional requirements, like resiliency, performances, delivery guarantees, authorization, optimizations.
 
 This should also influence our investment priorities. I would prioritize well-designed APIs, integration with widely adopted technologies, architectural best practices, working examples, agent skills and MCP tools, while continuing to improve the human experience where it adds value.
 
