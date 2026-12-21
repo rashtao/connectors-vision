@@ -1,0 +1,192 @@
+openapi: 3.1.0
+info:
+  title: Arango Links pipeline API
+  version: 0.1.0-draft
+  description: >
+    Draft. Read-only JSON API over pipelines, runs and errors (task G20). Basis for a UI.
+    Served by the gateway on the external API. Every call is checked by RBAC; a caller
+    sees only the pipelines it may read. Cursors are opaque and never returned.
+servers:
+  - url: /_platform/links/v1
+paths:
+  /pipelines:
+    get:
+      summary: List pipelines
+      parameters:
+        - {name: namespace, in: query, schema: {type: string}}
+        - {name: pageToken, in: query, schema: {type: string}}
+        - {name: pageSize, in: query, schema: {type: integer, minimum: 1, maximum: 500, default: 100}}
+      responses:
+        '200':
+          description: Pipelines the caller may read
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pipelines]
+                properties:
+                  pipelines: {type: array, items: {$ref: '#/components/schemas/Pipeline'}}
+                  nextPageToken: {type: string}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /pipelines/{namespace}/{name}:
+    get:
+      summary: Get one pipeline with its status
+      parameters:
+        - $ref: '#/components/parameters/Namespace'
+        - $ref: '#/components/parameters/Name'
+      responses:
+        '200':
+          description: The pipeline
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Pipeline'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /pipelines/{namespace}/{name}/runs:
+    get:
+      summary: List runs, newest first
+      parameters:
+        - $ref: '#/components/parameters/Namespace'
+        - $ref: '#/components/parameters/Name'
+        - {name: scope, in: query, schema: {type: string}}
+        - {name: state, in: query, schema: {$ref: '#/components/schemas/RunState'}}
+        - {name: pageToken, in: query, schema: {type: string}}
+        - {name: pageSize, in: query, schema: {type: integer, minimum: 1, maximum: 500, default: 50}}
+      responses:
+        '200':
+          description: Runs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [runs]
+                properties:
+                  runs: {type: array, items: {$ref: '#/components/schemas/Run'}}
+                  nextPageToken: {type: string}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /pipelines/{namespace}/{name}/runs/{run}:
+    get:
+      summary: Get one run
+      parameters:
+        - $ref: '#/components/parameters/Namespace'
+        - $ref: '#/components/parameters/Name'
+        - {name: run, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: The run
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Run'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /pipelines/{namespace}/{name}/runs/{run}/errors:
+    get:
+      summary: Failed rows for one run
+      parameters:
+        - $ref: '#/components/parameters/Namespace'
+        - $ref: '#/components/parameters/Name'
+        - {name: run, in: path, required: true, schema: {type: string}}
+        - {name: pageToken, in: query, schema: {type: string}}
+        - {name: pageSize, in: query, schema: {type: integer, minimum: 1, maximum: 1000, default: 100}}
+      responses:
+        '200':
+          description: Failed rows
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [errors]
+                properties:
+                  errors: {type: array, items: {$ref: '#/components/schemas/RowError'}}
+                  nextPageToken: {type: string}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+components:
+  parameters:
+    Namespace: {name: namespace, in: path, required: true, schema: {type: string}}
+    Name: {name: name, in: path, required: true, schema: {type: string}}
+  responses:
+    Forbidden:
+      description: Caller may not read this pipeline
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    NotFound:
+      description: No such pipeline or run
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string}
+        message: {type: string}
+    RunState:
+      type: string
+      enum: [PENDING, RUNNING, FINISHED, FAILED, CANCELLED]
+    Pipeline:
+      type: object
+      required: [namespace, name, source, loader, ready]
+      properties:
+        namespace: {type: string}
+        name: {type: string}
+        source:
+          type: object
+          properties:
+            link: {type: string}
+            scopes: {type: array, items: {type: string}}
+            push: {type: string, enum: [webhook, socket]}
+        loader:
+          type: object
+          properties:
+            link: {type: string}
+            database: {type: string}
+        schedule:
+          type: object
+          properties:
+            delta: {type: string}
+            compare: {type: string}
+            full: {type: string}
+        suspended: {type: boolean}
+        ready: {type: boolean}
+        conditions:
+          type: array
+          items:
+            type: object
+            required: [type, status]
+            properties:
+              type: {type: string}
+              status: {type: string, enum: ['True', 'False', 'Unknown']}
+              reason: {type: string}
+              message: {type: string}
+        lastSync: {type: string, format: date-time}
+        publishedEpoch: {type: integer}
+        lastRun: {$ref: '#/components/schemas/Run'}
+    Run:
+      type: object
+      required: [id, pipeline, scope, type, state]
+      properties:
+        id: {type: string}
+        pipeline: {type: string}
+        scope: {type: string}
+        type: {type: string, enum: [sync, push]}
+        mode: {type: string, enum: [delta, compare, full]}
+        bulk: {type: boolean}
+        state: {$ref: '#/components/schemas/RunState'}
+        started: {type: string, format: date-time}
+        finished: {type: string, format: date-time}
+        rowsRead: {type: integer}
+        rowsWritten: {type: integer}
+        deletes: {type: integer}
+        failed: {type: integer}
+        epoch: {type: integer}
+    RowError:
+      type: object
+      required: [key, reason]
+      properties:
+        key: {type: string}
+        sourceVersion: {type: [integer, string]}
+        reason:
+          type: string
+          enum: [MISSING_REQUIRED_COLUMN, BAD_KEY, NON_FINITE_NUMBER, UNSUPPORTED_TYPE, TYPE_CHANGED, ARANGODB_REJECTED]
+        detail: {type: string}
+        replayed: {type: string, format: date-time}

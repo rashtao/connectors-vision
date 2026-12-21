@@ -1,0 +1,233 @@
+// Proposed additions to Arango Links for pipelines.
+// Status: draft for review. Not in kube-arangodb yet.
+//
+// Extends integrations/link/v1/definition. Existing messages (Job, JobStatus,
+// LinkInfo) are unchanged; everything here is additive.
+//
+// Two services:
+//   LinkV1Sync   worker calls. Served by the worker's sidecar. Since kube-arangodb
+//                8d5e535 the internal API is loopback-only, so only the worker's own
+//                pod can reach it.
+//   LinkV1Batch  writing to StorageV2. Served on the sidecar for our workers AND on
+//                the external API for writers outside the cluster (Spark, scripts),
+//                where every call is checked by RBAC (link:OpenBatch, link:CommitBatch).
+//
+// The gateway never carries record data. Writers put files straight into StorageV2.
+
+syntax = "proto3";
+
+package connector;
+
+import "integrations/link/v1/definition/job.proto";
+import "integrations/link/v1/definition/info.proto";
+import "integrations/shared/v1/definition/empty.proto";
+
+// ---------------------------------------------------------------------------
+// Capabilities. Sent once by every worker in RegisterWorker.
+// ---------------------------------------------------------------------------
+
+enum DeleteSupport {
+  DELETE_SUPPORT_UNSPECIFIED = 0;
+  DELETE_SUPPORT_FULL = 1;       // driver emits op=delete (CDC, Delta change feed, Debezium)
+  DELETE_SUPPORT_TOMBSTONE = 2;  // driver emits op=upsert with a deleted flag
+  DELETE_SUPPORT_NONE = 3;       // driver cannot see deletes; compare and sweep find them
+}
+
+enum SyncMode {
+  SYNC_MODE_UNSPECIFIED = 0;
+  SYNC_MODE_DELTA = 1;
+  SYNC_MODE_COMPARE = 2;
+  SYNC_MODE_FULL = 3;
+}
+
+enum WorkerRole {
+  WORKER_ROLE_UNSPECIFIED = 0;
+  WORKER_ROLE_DRIVER = 1;
+  WORKER_ROLE_LOADER = 2;
+}
+
+message Capabilities {
+  WorkerRole role = 1;
+  // Contract versions this worker implements, e.g. "driver/1.0", "record/1.0".
+  repeated string contracts = 2;
+  // Driver only.
+  DeleteSupport deletes = 3;
+  repeated SyncMode modes = 4;  // must include COMPARE or FULL
+  bool query = 5;
+  bool push = 6;                // runs as a long-running push connector (webhook or socket)
+  bool partitions = 8;          // can split a full read into key ranges (bulk)
+  // Loader only.
+  int32 max_batch_size = 7;
+}
+
+message WorkerInfo {
+  LinkInfo info = 1;
+  Capabilities capabilities = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Progress. Carried on status updates. Refreshes the heartbeat. Never moves a cursor.
+// ---------------------------------------------------------------------------
+
+message JobProgress {
+  int64 rows_read = 1;
+  int32 batches_committed = 2;
+  // Driver sets this on its final status: the cursor it reached.
+  // The gateway keeps it as the expected end. It is NOT written to sync state.
+  optional string cursor_to = 3;
+  bool driver_done = 4;
+}
+
+message UpdateJobStatusWithProgressRequest {
+  string id = 1;
+  JobStatus status = 2;
+  JobProgress progress = 3;
+}
+
+// ---------------------------------------------------------------------------
+// Bulk planning. A driver job with step=plan (see job-input.schema.json) answers
+// with one SubmitPlan. The gateway saves the plan and snapshot in sync state, then
+// creates one driver job per partition.
+// ---------------------------------------------------------------------------
+
+message PlannedPartition {
+  int32 id = 1;
+  string range = 2;   // opaque to the gateway, e.g. a key range; handed back in Job.input
+}
+
+message SubmitPlanRequest {
+  string job_id = 1;
+  // Source position taken before planning. Becomes the cursor once every
+  // partition is acked, so the next delta run catches changes made during bulk.
+  string snapshot = 2;
+  repeated PlannedPartition partitions = 3;
+}
+
+// ---------------------------------------------------------------------------
+// Ack. Sent by the loader after each batch. The only thing that moves a cursor.
+// ---------------------------------------------------------------------------
+
+enum FailureReason {
+  FAILURE_REASON_UNSPECIFIED = 0;
+  FAILURE_REASON_MISSING_REQUIRED_COLUMN = 1;
+  FAILURE_REASON_BAD_KEY = 2;
+  FAILURE_REASON_NON_FINITE_NUMBER = 3;   // NaN or infinity
+  FAILURE_REASON_UNSUPPORTED_TYPE = 4;
+  FAILURE_REASON_TYPE_CHANGED = 5;        // column type differs from metadata.json
+  FAILURE_REASON_ARANGODB_REJECTED = 6;
+}
+
+message FailedRow {
+  string key = 1;
+  string source_version = 2;
+  FailureReason reason = 3;
+  string detail = 5;      // human-readable, e.g. "required column missing: customer_id"
+  bytes record = 4;       // the record line, for replay
+}
+
+message AckBatchRequest {
+  string job_id = 1;
+  string scope = 2;
+  string batch_id = 9;
+  int32 partition = 3;
+  int64 written = 4;
+  int64 deleted = 5;
+  repeated FailedRow failed = 6;
+  // Highest source_version fully written in this partition.
+  string last_version = 7;
+  // Set on the final ack, after publish.
+  optional int64 published_epoch = 8;
+}
+
+message AckBatchResponse {
+  // Cursor now stored in sync state. On a sync run this is last_version.
+  // On a bulk run it stays unchanged until every partition is acked, then
+  // becomes the plan's snapshot.
+  string cursor = 1;
+  // True if the job was cancelled or the leg closed; the loader must stop.
+  bool stop = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Loader: which committed batches are ready.
+// ---------------------------------------------------------------------------
+
+message ListBatchesRequest {
+  string job_id = 1;
+  string after_batch = 2;  // last batch the loader has seen; empty for none
+}
+
+message ListBatchesResponse {
+  repeated CommittedBatch batches = 1;
+  bool complete = 2;  // writer done and no more batches after these
+}
+
+message CommittedBatch {
+  string batch_id = 1;
+  string location = 2;              // StorageV2 prefix holding metadata.json and data files
+  repeated Partition partitions = 3;
+}
+
+// ---------------------------------------------------------------------------
+// Batch API. One write path for every writer.
+// ---------------------------------------------------------------------------
+
+message Partition {
+  int32 id = 1;
+  string file = 2;           // data.NNNN.jsonl under the batch location
+  int64 rows = 3;
+  string first_version = 4;
+  string last_version = 5;
+}
+
+message OpenBatchRequest {
+  string job_id = 1;         // the driver leg, or a push or Spark job
+  string scope = 2;
+}
+
+message OpenBatchResponse {
+  string batch_id = 1;
+  string location = 2;       // StorageV2 prefix to write into
+  string credentials = 3;    // short-lived, write-only, this prefix only
+  int64 expires_at = 4;      // unix seconds
+}
+
+message CommitBatchRequest {
+  string batch_id = 1;
+  repeated Partition partitions = 2;
+  bool final = 3;            // last batch for this job
+}
+
+message CommitBatchResponse {
+  string load_job_id = 1;    // load leg that will read this batch
+}
+
+// ---------------------------------------------------------------------------
+// Services.
+// ---------------------------------------------------------------------------
+
+service LinkV1Sync {
+  // Capabilities next to LinkInfo. Replaces UpdateInfo for pipeline workers.
+  rpc RegisterWorker(WorkerInfo) returns (shared.Empty);
+
+  // Driver progress. Refreshes heartbeat. Does not touch sync state.
+  rpc UpdateJobStatusWithProgress(UpdateJobStatusWithProgressRequest) returns (shared.Empty);
+
+  // Driver, bulk only: the partition plan.
+  rpc SubmitPlan(SubmitPlanRequest) returns (shared.Empty);
+
+  // Loader: committed batches ready to load.
+  rpc ListBatches(ListBatchesRequest) returns (ListBatchesResponse);
+
+  // Loader: batch written. The gateway moves the cursor.
+  rpc AckBatch(AckBatchRequest) returns (AckBatchResponse);
+}
+
+service LinkV1Batch {
+  rpc OpenBatch(OpenBatchRequest) returns (OpenBatchResponse);
+  rpc CommitBatch(CommitBatchRequest) returns (CommitBatchResponse);
+}
+
+// Sync state is gateway-internal. No worker RPC reads or writes it directly.
+// The driver receives its cursor in Job.input (see job-input.schema.json).
+// Heartbeat timeout and job timeout are gateway settings, not pipeline settings.

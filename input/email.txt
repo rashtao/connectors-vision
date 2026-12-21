@@ -1,0 +1,43 @@
+Meeting notes:
+
+Key Outcomes
+
+    Hari Nayak is appointed to take full ownership of the connector/integration vision and related development stream.1
+    Anastasia is designated as the development owner for the PLG/AMP experience to free up Hari’s capacity.23
+    Scope for connectors is prioritized as Snowflake, Databricks, Postgres, and S3/Google Drive, with a primary focus on loaders and ArangoLink integration over selling connectors as standalone products.456
+    AMP free trial experience will be implemented as a separate "version B" landing page/experience to avoid impacting existing CXDP/ArangoDB customers.789
+    A follow-up sync between Hari, Ravi, and Chandan is planned for tomorrow to finalize the plan.10
+
+Decisions Made
+
+    Decision: Split the implementation into distinct workstreams: FedRAMP, MVP, and existing customer commitments, plus a separate connector project led by Hari.1
+    Decision: Keep PLG/AMP execution with Anastasia as the driver; Hari and Chandan will act as reviewers/advisors rather than doers.311
+    Decision: Create a new, separate branded experience for free trial, startup, and enterprise free-trial users that lands directly in CXDP, bypassing general AMP management views.1279
+    Decision: Do not expose AMP cluster management to free-trial customers; they should see only one dashboard with usage, credits, and a call-to-action to move to a paid version.1314
+    Decision: Keep connectors in a community/open-source wrapper to minimize support overhead; they are not intended as a primary revenue-generating product in the first pass.615
+    Decision: Prioritize streamlining existing drivers/loaders (Spark, Kafka, flat files, JSONL) and integrating them with ArangoLink as the first execution phase.1617
+    Decision: Roadmap for connectors is focused on strategic alignment—specifically Snowflake and Databricks—rather than customer-led demand alone.18
+
+Pending Confirmation
+
+    FedRAMP Compliance: Chandan needs to confirm with Nils whether the current work for Snowy/Postgres/RDBMS needs to be FedRAMP compliant; Ravi suggests keeping it in a community edition to avoid compliance overhead.19
+    Graphify: Chandan needs to reach out to Jonathan to close the loop; the project is currently stalled due to Shekhar's unavailability.20
+    AMP resource/access: Hari is having login issues with the new version of the AMP experience; needs access to review before defining the a la carte requirements.1421
+    Connector selection: Final confirmation is needed on whether to use Airbyte, CData, or an open-source alternative for the connector framework.22
+
+Open Questions
+
+    Existing Customer Path-to-CXDP: The team needs to define how existing ArangoDB customers can be upsold to CXDP without mixing production workloads with free-trial/developer instances.2385
+    AMP UI Components: Unresolved whether the "hub" experience for existing customers should eventually include a banner for the new CXDP offering.24
+    Resource Allocation: Chandan needs to clarify if all four team members can be repurposed under Hari’s lead for connectors or if some must remain on other commitments.22
+
+Action Items
+
+    Hari Nayak: Define the connector project as a phased plan (Phase 1, Phase 2, etc.) and estimate resourcing/timeline.15
+    Hari Nayak: Work with Sherry to define requirements for the a la carte/version B AMP landing page.12
+    Chandan Maruti: Talk to Nils tomorrow regarding the FedRAMP compliance boundary for connectors.19
+    Chandan Maruti: Reach out to Jonathan to resolve the Graphify/ontology decision.20
+    Chandan Maruti: Align the current team (Andrea, Michele, Shavanti, Yashwant, Alex) to the connector/driver priorities (Snowflake, Postgres, Databricks, S3, Spark/Kafka/flat files) and give clear marching orders.1719
+    Ravi@Arango: Send the MVP vision document and the prioritized source list to Hari and Chandan.255
+    Ravi@Arango, Hari, Chandan: Sync tomorrow to review the consolidated plan.10
+

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arango.ai/schemas/links/job-input/1.0",
+  "title": "Arango Links Job.input 1.0",
+  "description": "Draft. JSON carried in Job.input bytes. The gateway builds it from the pipeline. Workers never read the pipeline object. Three job types: sync (bulk is a setting on sync), push, query.",
+  "$defs": {
+    "Base": {
+      "type": "object",
+      "required": ["contract", "type", "job"],
+      "properties": {
+        "contract": { "const": "job-input/1.0" },
+        "type": { "enum": ["sync", "push", "query"] },
+        "job": { "type": "string" },
+        "pipeline": { "type": "string" }
+      }
+    },
+    "DriverLeg": {
+      "allOf": [{ "$ref": "#/$defs/Base" }],
+      "type": "object",
+      "required": ["type", "leg", "scope", "mode", "credentials", "partition_rows"],
+      "properties": {
+        "type": { "const": "sync" },
+        "leg": { "const": "driver" },
+        "scope": { "type": "string" },
+        "mode": { "enum": ["delta", "compare", "full"] },
+        "cursor": { "type": ["string", "null"], "description": "Opaque. Null on first run" },
+        "credentials": { "type": "string", "description": "Kubernetes Secret name" },
+        "deletes": { "enum": ["full", "tombstone", "none"] },
+        "options": { "type": "object", "description": "From pipeline spec.source.options" },
+        "partition_rows": { "type": "integer", "minimum": 1, "description": "Rows per data file" },
+        "bulk": {
+          "description": "Present only on a bulk full run. step plan: split the read and call SubmitPlan. step read: read one planned partition.",
+          "type": "object",
+          "required": ["step"],
+          "properties": {
+            "step": { "enum": ["plan", "read"] },
+            "partitions": { "type": "integer", "minimum": 1, "description": "plan: how many partitions the user asked for" },
+            "partition": {
+              "type": "object",
+              "required": ["id", "range"],
+              "properties": {
+                "id": { "type": "integer", "minimum": 0 },
+                "range": { "type": "string", "description": "Opaque, from the driver's own plan" }
+              },
+              "description": "read: the partition to read"
+            },
+            "snapshot": { "type": "string", "description": "read: snapshot from the plan; read as of this point" }
+          },
+          "allOf": [
+            { "if": { "properties": { "step": { "const": "plan" } } }, "then": { "required": ["partitions"] } },
+            { "if": { "properties": { "step": { "const": "read" } } }, "then": { "required": ["partition", "snapshot"] } }
+          ]
+        }
+      },
+      "if": { "required": ["bulk"] },
+      "then": { "properties": { "mode": { "const": "full" } } }
+    },
+    "LoaderLeg": {
+      "allOf": [{ "$ref": "#/$defs/Base" }],
+      "type": "object",
+      "required": ["type", "leg", "scope", "mode", "epoch", "target", "mapping"],
+      "properties": {
+        "type": { "enum": ["sync", "push"] },
+        "leg": { "const": "loader" },
+        "scope": { "type": "string" },
+        "mode": { "enum": ["delta", "compare", "full"] },
+        "epoch": { "type": "integer", "minimum": 1 },
+        "target": {
+          "type": "object",
+          "required": ["deployment", "database"],
+          "properties": {
+            "deployment": { "type": "string" },
+            "database": { "type": "string" }
+          }
+        },
+        "mapping": { "$ref": "https://arango.ai/schemas/links/mapping/1.0", "description": "Copied inline from spec.loader.mapping" },
+        "options": {
+          "type": "object",
+          "properties": {
+            "batch_size": { "type": "integer", "minimum": 1 },
+            "on_row_error": { "enum": ["record", "fail"] }
+          }
+        }
+      }
+    },
+    "Push": {
+      "allOf": [{ "$ref": "#/$defs/Base" }],
+      "type": "object",
+      "description": "Long-running push connector. Hosts the webhook handler or socket listener, writes each event through OpenBatch before replying, commits a batch at N events or T seconds.",
+      "required": ["type", "leg", "scope", "credentials", "ingress", "batch"],
+      "properties": {
+        "type": { "const": "push" },
+        "leg": { "const": "connector" },
+        "scope": { "type": "string" },
+        "credentials": { "type": "string", "description": "Kubernetes Secret name, for socket sources" },
+        "ingress": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["webhook", "socket"] },
+            "path": { "type": "string", "description": "webhook: route on the gateway ingress. Auth is checked at the gateway" }
+          }
+        },
+        "batch": {
+          "type": "object",
+          "required": ["events", "seconds"],
+          "properties": {
+            "events": { "type": "integer", "minimum": 1 },
+            "seconds": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "options": { "type": "object" }
+      }
+    },
+    "Query": {
+      "allOf": [{ "$ref": "#/$defs/Base" }],
+      "type": "object",
+      "required": ["type", "native"],
+      "properties": {
+        "type": { "const": "query" },
+        "native": { "type": "string", "description": "Source-native query, e.g. SQL or a search string" },
+        "limit": { "type": "integer", "minimum": 1 },
+        "credentials": { "type": "string" }
+      }
+    }
+  },
+  "anyOf": [
+    { "$ref": "#/$defs/DriverLeg" },
+    { "$ref": "#/$defs/LoaderLeg" },
+    { "$ref": "#/$defs/Push" },
+    { "$ref": "#/$defs/Query" }
+  ]
+}

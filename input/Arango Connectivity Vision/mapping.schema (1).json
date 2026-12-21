@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arango.ai/schemas/links/mapping/1.0",
+  "title": "Arango Links loader mapping 1.0",
+  "description": "Draft. How records become vertices and edges. Inline in the pipeline under spec.loader.mapping. Same model as the AMP Data Loader designer: one node type per source scope with a primary identifier, one edge type per origin and destination column pair.",
+  "type": "object",
+  "required": [
+    "contract",
+    "graph",
+    "nodes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "mapping/1.0"
+    },
+    "graph": {
+      "type": "string",
+      "description": "Named graph to create or update"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "scope",
+          "collection",
+          "key"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "Source table, object or folder this node type comes from"
+          },
+          "collection": {
+            "type": "string",
+            "description": "Target vertex collection"
+          },
+          "key": {
+            "type": "object",
+            "required": [
+              "columns"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "columns": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "separator": {
+                "type": "string",
+                "default": ":"
+              },
+              "prefix": {
+                "type": "string",
+                "description": "Optional, e.g. source name, to keep keys unique across scopes"
+              }
+            },
+            "description": "Keys follow the Data types key rules: components are canonical strings (1 and \"1\" match, decimals normalized); a key that is too long or has characters ArangoDB rejects becomes h- plus a SHA-256 prefix."
+          },
+          "attributes": {
+            "description": "Columns to copy. Omit to copy all columns",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "column"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "column": {
+                  "type": "string"
+                },
+                "as": {
+                  "type": "string",
+                  "description": "Target attribute name. Default: column name"
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "store": {
+                  "enum": [
+                    "default",
+                    "number",
+                    "epoch_ms"
+                  ],
+                  "default": "default",
+                  "description": "Opt-in storage form. default: lossless (decimals as strings, timestamps as ISO 8601). number: decimal stored as a JSON number, may lose precision. epoch_ms: timestamp also stored as epoch milliseconds under <as>_ms."
+                }
+              }
+            }
+          },
+          "tombstone": {
+            "description": "For deletes: tombstone sources. Record is treated as a delete when this column equals this value",
+            "type": "object",
+            "required": [
+              "column",
+              "equals"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "column": {
+                "type": "string"
+              },
+              "equals": {}
+            }
+          },
+          "on_delete": {
+            "enum": [
+              "remove",
+              "archive"
+            ],
+            "default": "remove",
+            "description": "archive copies the document to <collection>_deleted first"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scope",
+          "collection",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "Source scope whose records produce this edge, e.g. Contact for works_at"
+          },
+          "collection": {
+            "type": "string",
+            "description": "Target edge collection"
+          },
+          "from": {
+            "$ref": "#/$defs/EdgeEnd"
+          },
+          "to": {
+            "$ref": "#/$defs/EdgeEnd"
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/properties/nodes/items/properties/attributes/items"
+                }
+              ]
+            },
+            "description": "Column names, or objects with the same fields as node attributes"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "EdgeEnd": {
+      "type": "object",
+      "required": [
+        "node",
+        "columns"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "string",
+          "description": "collection of a node type in this mapping"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Columns in the edge's scope record that build this end's key, e.g. [Id] for the record itself, [AccountId] for the account"
+        }
+      }
+    }
+  }
+}
