@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arango.ai/schemas/links/record/1.0",
+  "title": "Arango Links record contract 1.0",
+  "description": "Draft. One batch = metadata.json + one or more data.NNNN.jsonl files. Each data line is a Record. Value forms follow the Data types section of the design doc.",
+  "$defs": {
+    "Metadata": {
+      "type": "object",
+      "required": ["contract", "source", "schema", "key", "version", "mode", "partitions", "ordering", "job"],
+      "additionalProperties": false,
+      "properties": {
+        "contract": { "const": "record/1.0" },
+        "source": {
+          "type": "object",
+          "required": ["link", "scope", "driver"],
+          "additionalProperties": false,
+          "properties": {
+            "link": { "type": "string", "description": "ArangoPlatformLink name" },
+            "scope": { "type": "string", "description": "Table, object or folder" },
+            "driver": { "type": "string", "description": "Driver name and version, e.g. vg-postgres/2.3" }
+          }
+        },
+        "schema": {
+          "description": "JSON Schema for one payload, same shape VG emits today. One entry per column under properties.",
+          "type": "object",
+          "required": ["type", "properties"],
+          "properties": {
+            "type": { "const": "object" },
+            "properties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Column" } },
+            "required": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "key": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Columns the record key is built from, in order"
+        },
+        "version": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "description": "How source_version compares. Timestamps become epoch microseconds in the driver.",
+          "properties": {
+            "kind": { "enum": ["integer", "string"], "description": "integer: compare as int64. string: fixed width, compare bytewise" }
+          }
+        },
+        "cursor": {
+          "type": "object",
+          "description": "Absent for query results",
+          "required": ["to"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "type": ["string", "null"], "description": "Opaque. Null on first run" },
+            "to": { "type": "string", "description": "Opaque. Last version fully emitted" }
+          }
+        },
+        "mode": { "enum": ["delta", "compare", "full", "push", "query"] },
+        "partitions": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "required": ["id", "file", "rows"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "integer", "minimum": 0 },
+              "file": { "type": "string", "pattern": "^data\\.[0-9]{4,}\\.jsonl$" },
+              "rows": { "type": "integer", "minimum": 0 },
+              "first_version": { "type": ["integer", "string"] },
+              "last_version": { "type": ["integer", "string"] }
+            }
+          }
+        },
+        "ordering": { "const": "source_version", "description": "Rows within a partition are ordered by source_version" },
+        "job": { "type": "string" },
+        "batch": { "type": "string", "description": "batch_id from OpenBatch" }
+      }
+    },
+    "Column": {
+      "description": "Schema for one column. Integer and decimal values are exact JSON numbers; they never pass through double.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "description": "JSON Schema type, or [type, \"null\"] when nullable",
+          "anyOf": [
+            { "$ref": "#/$defs/JsonType" },
+            { "type": "array", "items": { "$ref": "#/$defs/JsonType" }, "minItems": 1, "uniqueItems": true }
+          ]
+        },
+        "format": {
+          "enum": ["date", "date-time", "decimal"],
+          "description": "date: YYYY-MM-DD. date-time: ISO 8601 with the source offset; no zone stays without one. decimal: exact number, stored as a string by default"
+        },
+        "contentEncoding": { "const": "base64", "description": "Binary columns" },
+        "items": { "$ref": "#/$defs/Column" },
+        "properties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Column" } },
+        "_meta": {
+          "type": "object",
+          "description": "Native source details, informational only",
+          "properties": {
+            "native_type": { "type": "string", "description": "e.g. numeric(12,2), timestamptz, Decimal128" }
+          }
+        }
+      }
+    },
+    "JsonType": { "enum": ["null", "boolean", "integer", "number", "string", "array", "object"] },
+    "Record": {
+      "type": "object",
+      "required": ["key", "op", "source_version"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "description": "From source identity, built with the key rules in the Data types section. Never generated" },
+        "op": { "enum": ["upsert", "delete", "present"], "description": "present: compare mode only, key and version without payload" },
+        "source_version": {
+          "type": ["integer", "string"],
+          "description": "Compared per metadata.version.kind within one scope"
+        },
+        "payload": { "type": "object", "description": "Values in the forms the Column schema declares. NaN and infinity are never written" }
+      },
+      "allOf": [
+        { "if": { "properties": { "op": { "const": "upsert" } } }, "then": { "required": ["payload"] } },
+        { "if": { "properties": { "op": { "enum": ["delete", "present"] } } }, "then": { "not": { "required": ["payload"] } } }
+      ]
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/Metadata" },
+    { "$ref": "#/$defs/Record" }
+  ]
+}

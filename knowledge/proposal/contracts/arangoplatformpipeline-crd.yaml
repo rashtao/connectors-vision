@@ -1,0 +1,272 @@
+# Draft CRD for ArangoPlatformPipeline. Not in kube-arangodb yet.
+# One pipeline = one source link + scopes, one schedule, one loader link + target + inline mapping.
+# Heartbeat timeout and job timeout are gateway settings, not set here.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: arangoplatformpipelines.platform.arangodb.com
+spec:
+  group: platform.arangodb.com
+  names:
+    kind: ArangoPlatformPipeline
+    plural: arangoplatformpipelines
+    singular: arangoplatformpipeline
+    shortNames:
+    - app
+  scope: Namespaced
+  versions:
+  - name: v1beta1
+    served: true
+    storage: true
+    subresources:
+      status: {}
+    additionalPrinterColumns:
+    - name: Source
+      type: string
+      jsonPath: .spec.source.link
+    - name: Loader
+      type: string
+      jsonPath: .spec.loader.link
+    - name: Ready
+      type: string
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+    - name: LastSync
+      type: date
+      jsonPath: .status.lastSync
+    - name: Epoch
+      type: integer
+      jsonPath: .status.publishedEpoch
+    schema:
+      openAPIV3Schema:
+        type: object
+        required:
+        - spec
+        properties:
+          spec:
+            type: object
+            required:
+            - source
+            - loader
+            properties:
+              source:
+                type: object
+                required:
+                - link
+                - scope
+                properties:
+                  link:
+                    type: string
+                    description: Name of the driver ArangoPlatformLink in this namespace.
+                  scope:
+                    type: array
+                    minItems: 1
+                    items:
+                      type: string
+                    description: Tables, objects or folders. Each is its own job and its own cursor.
+                  credentials:
+                    type: string
+                    description: Name of a Secret with the source login. Resolved by the worker sidecar.
+                  deletes:
+                    type: string
+                    enum:
+                    - full
+                    - tombstone
+                    - none
+                    description: Overrides the driver's declared capability for this pipeline. Optional.
+                  options:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                    description: Driver-specific settings, e.g. replication slot name. Validated against the driver's LinkInfo.input_schema.
+                  push:
+                    type: object
+                    description: Push sources only. Runs one long-running push connector for this pipeline.
+                    required:
+                    - kind
+                    properties:
+                      kind:
+                        type: string
+                        enum:
+                        - webhook
+                        - socket
+                        description: 'webhook: the source calls a URL on the gateway ingress. socket: the connector holds
+                          a connection open (e.g. Slack Socket Mode).'
+                      signature:
+                        type: string
+                        description: 'webhook: name of a Secret with the signing key. The gateway rejects unsigned, wrongly
+                          signed or stale requests.'
+                      token:
+                        type: string
+                        description: 'webhook, for sources that cannot sign: name of a Secret with a shared token.'
+                      allowIPs:
+                        type: array
+                        items:
+                          type: string
+                        description: 'webhook, used with token: CIDR allowlist.'
+                      batch:
+                        type: object
+                        properties:
+                          events:
+                            type: integer
+                            minimum: 1
+                            default: 1000
+                          seconds:
+                            type: integer
+                            minimum: 1
+                            default: 60
+                        description: Close a batch for the loader at N events or T seconds, whichever comes first. Events
+                          are already durable.
+              schedule:
+                type: object
+                description: Cron per mode. Omit a mode to never run it on a schedule. Not used for push pipelines.
+                properties:
+                  delta:
+                    type: string
+                  compare:
+                    type: string
+                  full:
+                    type: string
+                  timezone:
+                    type: string
+                    default: UTC
+              loader:
+                type: object
+                required:
+                - link
+                - target
+                - mapping
+                properties:
+                  link:
+                    type: string
+                    description: Name of the loader ArangoPlatformLink.
+                  target:
+                    type: object
+                    required:
+                    - deployment
+                    - database
+                    properties:
+                      deployment:
+                        type: string
+                      database:
+                        type: string
+                  mapping:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                    description: Inline mapping/1.0 document (mapping.schema.json). Checked by the controller; sets MappingValid.
+              options:
+                type: object
+                properties:
+                  batchSize:
+                    type: integer
+                    minimum: 1
+                    default: 2000
+                    description: Rows per write to ArangoDB.
+                  partitionRows:
+                    type: integer
+                    minimum: 1
+                    default: 2000
+                    description: Rows per data file written by the driver.
+                  onRowError:
+                    type: string
+                    enum:
+                    - record
+                    - fail
+                    default: record
+                    description: record sends bad rows to _links_errors and continues; fail fails the batch.
+                  keepResults:
+                    type: boolean
+                    default: false
+                  bulk:
+                    type: object
+                    description: Bulk is a setting on full runs, not a job type. Needs a driver with the partitions capability;
+                      otherwise the run is one partition.
+                    properties:
+                      partitions:
+                        type: integer
+                        minimum: 1
+                        description: Number of partitions the driver splits a full read into.
+                      maxParallel:
+                        type: integer
+                        minimum: 1
+                        description: Partitions running at once for this pipeline.
+                      maxUnacked:
+                        type: integer
+                        minimum: 1
+                        description: 'Backpressure: the driver waits when this many partitions are written but not yet acked.'
+              suspend:
+                type: boolean
+                default: false
+                description: Stop scheduling new jobs. Running jobs finish.
+          status:
+            type: object
+            properties:
+              conditions:
+                type: array
+                description: SourceLinkFound, LoaderLinkFound, SourceCheck, LoaderCheck, MappingValid, Ready.
+                items:
+                  type: object
+                  required:
+                  - type
+                  - status
+                  properties:
+                    type:
+                      type: string
+                    status:
+                      type: string
+                      enum:
+                      - 'True'
+                      - 'False'
+                      - Unknown
+                    reason:
+                      type: string
+                    message:
+                      type: string
+                    lastTransitionTime:
+                      type: string
+                      format: date-time
+              lastSync:
+                type: string
+                format: date-time
+              publishedEpoch:
+                type: integer
+              lastRun:
+                type: object
+                properties:
+                  job:
+                    type: string
+                  scope:
+                    type: string
+                  mode:
+                    type: string
+                  state:
+                    type: string
+                  rowsRead:
+                    type: integer
+                  rowsWritten:
+                    type: integer
+                  deletes:
+                    type: integer
+                  failed:
+                    type: integer
+              scopes:
+                type: array
+                description: Per scope. Cursor values are opaque and not shown.
+                items:
+                  type: object
+                  properties:
+                    scope:
+                      type: string
+                    lastSync:
+                      type: string
+                      format: date-time
+                    modeLast:
+                      type: object
+                      properties:
+                        delta:
+                          type: string
+                          format: date-time
+                        compare:
+                          type: string
+                          format: date-time
+                        full:
+                          type: string
+                          format: date-time

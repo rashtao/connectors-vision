@@ -1,0 +1,17 @@
+Source from repository root,SHA-256 or git commit,Treatment,Destination from knowledge/
+input/AGENTS.archived.md,e3661ec3862c3cb834520aec52bc4d7ebc0ca133c53815cce37ccccf7e998d76,relinked,context/project-brief.md
+input/Arango Connectivity Vision/Arango Connectivity Vision.pptx,330de845fd11768495f988521be834504376a39fe7d39797676e35c8e7680524,"slides, tables, notes",proposal/vision.md
+input/Arango Connectivity Vision/Arango connectivity platform design.docx,53c34faf43708351d5ea8fa493df1e32172764ede405370c8eaec36a80589093,"text, tables, figures",proposal/design.md
+input/Arango Connectivity Vision/Arango connectivity platform task list.xlsx,f4cab946c8244320a462750db4826f292a93e36560ab27fc6278b57c179c8b3b,all sheets and formulas,proposal/plan
+input/Arango Connectivity Vision/arangoplatformpipeline-crd (1).yaml,28559724da3006558ccf34558806e6c6696c3b580108af09bb20dde2bcd80ed4,copy,proposal/contracts/arangoplatformpipeline-crd.yaml
+input/Arango Connectivity Vision/job-input.schema (1).json,995e1fb76ef262175ff038da97a50075467228e92a6c81526ba1561462f85dde,copy,proposal/contracts/job-input.schema.json
+input/Arango Connectivity Vision/link_sync (1).proto,989081eac2449acaa099b6720e7ba2ab0fb189fc31b472e6fd2f3bce830cfb05,copy,proposal/contracts/link_sync.proto
+input/Arango Connectivity Vision/mapping.schema (1).json,f1d2f450081e904791b2c15cffb1aea499313f6cc490fc14c46080b692b374ab,copy,proposal/contracts/mapping.schema.json
+input/Arango Connectivity Vision/pipeline-api.openapi.yaml,9186b11234b9290087aa52e828c5a2db3db62b7b8ee69a5c7966c4005e427150,copy,proposal/contracts/pipeline-api.openapi.yaml
+input/Arango Connectivity Vision/record.schema (1).json,48488b1071cb5cae63d4325552f02960542fc9c19c9f1183d140f703a10d2fe5,copy,proposal/contracts/record.schema.json
+input/Drivers Team 2027 Vision.md,5aa2739067e99fc96d6062b59f594f1a9d7ab9e4866ce0c78c52c24a59b57a26,copy,context/drivers-2027.md
+input/Integrations Radar_ Java.md,166476202c881c705ce8248b74cf9681ed7459cf80c19830f0561c615e3b8358,excerpt,context/connector-radar.md
+input/email.txt,4105a014f5394811db9ff8e61a7eceb68ec117284e2f29c5fbbcbe28e71431f1,copy,context/meeting.txt
+input/libs/AGENTS.md,8f4cd28d7efec697689c440fb4be7cbc243bdad825a127a70dcfaf22acd87d0b,guide applied,platform
+input/libs/kube-arangodb,04ff2e550bd4ffe5e55ff4ce44165887154be7c7,git 1.4.8,platform/
+input/libs/kube-arangodb-test,35df82d731fd543b60d2dac17aa9defe3b870aa7,git 1.4.8,platform/

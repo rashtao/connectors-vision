@@ -1,0 +1,38 @@
+Component,Tasks,S,M,L,Blocked
+Contracts,7,3,4,0,0
+Conformance,3,0,1,2,0
+SDK,1,0,1,0,0
+Gateway,21,6,15,0,0
+UC drivers,7,4,2,1,0
+VG drivers,9,4,2,3,0
+Loaders,8,2,5,1,0
+Migration,3,0,2,1,0
+Test and ops,4,3,1,0,0
+Kafka and Spark,5,1,4,0,0
+Total,68,23,37,8,0
+,,,,,
+Verification,Tasks,,,,
+Verified,21,,,,
+Corrected,10,,,,
+Design only,30,,,,
+Not verifiable,7,,,,
+,,,,,
+How to read this,,,,,
+"Draft starting point for the engineering team, built from the design doc and the current code. Not a commitment.",,,,,
+Ordered by phase and milestone. Filter on the Phase and Milestone columns. Depends on gives the order inside a milestone.,,,,,
+Acceptance ties each task to a conformance test or a doc section.,,,,,
+Decisions are in the design doc's Decisions section. No task is blocked. Four open questions remain in the doc.,,,,,
+Specs are in the design doc's Appendix A.3.,,,,,
+"Rechecked on 2026-12-17 against arango-universal-connector dadbc41, virtual-graph-connectors-structured 0971a9a (both unchanged since Dec 14) and kube-arangodb main 58b9052. Columns K and L say what was checked per row.",,,,,
+,,,,,
+Phase 1: Postgres end to end,,,,,
+"Milestone 1: the generator feeds a scheduled pipeline through Arango Links and the loader. Kill a worker pod and a loader mid-sync. After restart, the graph matches the generated data: no missing rows, no duplicates, cursor correct.",,,,,
+Milestone 2: the same test with the Postgres driver in place of the generator.,,,,,
+"Phase 2: correct and visible, then other teams ship",,,,,
+Milestone 1: deletes. A row deleted in Postgres leaves the graph after the next compare run. Publish and epoch in place.,,,,,
+"Milestone 2: visible and safe. Run history, error list and replay, metrics, retention, freshness alarm, access control, and the JSON pipeline API.",,,,,
+"Milestone 3: UC, AonA and VG polling sources built and shipped to production, starting once milestone 1 lands. Push sources wait for phase 3.",,,,,
+"Phase 3: push sources. Done when a Slack message reaches the graph through the push connector and the StorageV2 buffer, and survives a crash. Remaining AonA sources move; launchd retired.",,,,,
+"Phase 4: bulk and scale. Done when a 10-million-row full load runs across several pods with parallel normal loaders, survives a crash, and StorageV2 use stays under the backpressure cap.",,,,,
+"Phase 5: Kafka and Spark. Done when a Kafka topic with Debezium deletes syncs through the normal loader, a Spark job feeds the loader through OpenBatch and CommitBatch, and the loader ships as a Kafka Connect sink. Includes the Databricks Delta driver.",,,,,
+"Later: mapping UI (L8). Not yet placed: L6 document loader, L7 Importer as the unstructured loader.",,,,,
